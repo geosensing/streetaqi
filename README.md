@@ -66,6 +66,15 @@ With the May 24 field export available, run
 use a different checkout. Missing photos or a changed field log stop the build.
 Soundscape reads the release directly and verifies its checksum.
 
+### Collection history
+
+The [rider app export script](https://github.com/Arun3107/missing-women-rider-route-tool/blob/ab575f0/export_data.py)
+writes the original pollution log and photo manifest. The [historical form
+converter](https://github.com/Arun3107/missing-women-rider-route-tool/blob/18068c6/export.py)
+describes the former JSON format. All 98 IDs, both readings, coordinates and
+photo paths match the [May 24 rider form records](https://github.com/geosensing/streetaqi/blob/71e8f72/data/rider/delhi/readings.json).
+Stage 00 now reads the field log directly.
+
 The [archived Python project](https://github.com/geosensing/streetaqi/tree/7f063a16d9d5ebf051d8f5b4061edf9b38b6e9da)
 contains the historical paid OCR clients, general import tools and review viewer.
 The original rider records supply this analysis.

@@ -2,7 +2,6 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
 
 permissions:
@@ -10,6 +9,7 @@ permissions:
 
 jobs:
   test:
+    name: ci / gate
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
