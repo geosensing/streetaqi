@@ -1,36 +1,16 @@
-# Cache files
-**/location_cache.json
-
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-.venv/
-venv/
-.eggs/
-dist/
-build/
-.pytest_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-
-# IDE/Editor
-.idea/
-.vscode/
-*.swp
-*.swo
-
-# OS
 .DS_Store
-Thumbs.db
-
-# Jupyter
-.ipynb_checkpoints/
-
-# Generated outputs
-output/
-/docs/_build/
-
-# Rider images (large, download separately)
-**/images/
+.Rhistory
+.Rproj.user/
+.RData
+/data/raw/
+/data/derived/
+/figs/*
+!/figs/daily.pdf
+/ms/*.aux
+/ms/*.log
+/ms/*.blg
+/ms/*.bbl
+/ms/*.fdb_latexmk
+/ms/*.fls
+/ms/*.out
+/ms/*.xdv

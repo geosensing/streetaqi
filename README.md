@@ -1,112 +1,74 @@
-# streetaqi
+# Air readings on Delhi streets
 
-[![PyPI](https://img.shields.io/pypi/v/streetaqi)](https://pypi.org/project/streetaqi/)
-[![Python](https://img.shields.io/pypi/pyversions/streetaqi)](https://pypi.org/project/streetaqi/)
+[Research note](ms/streetaqi.pdf) · [Source](ms/streetaqi.tex) · [Delhi readings](data/release/delhi_readings.parquet)
 
-`streetaqi` validates, summarizes, maps, and quality-checks street-level PM2.5
-and CO2 sensor readings. Persistent tables use explicit-schema Parquet. CSV is
-accepted only as an import boundary.
+A rider photographed a portable monitor along 18 itineraries in Delhi on
+May 13–16, 2026. The median of 97 fine particle readings was 94 µg/m³.
+The median of 96 retained carbon dioxide readings was 415 ppm.
+The observations describe the sampled visits. They cannot establish
+population exposure or a daily air quality index.
 
-## Installation
+## Reproduce the note
 
-```bash
-pip install streetaqi
+Run `make` with XeLaTeX and latexmk to compile the saved exhibits.
+For the full analysis, install R 4.4 or newer and the following packages.
+
+```r
+install.packages(c("arrow", "digest", "dplyr", "ggplot2", "kableExtra",
+                   "knitr", "patchwork", "tibble"))
 ```
 
-Install optional map or LLM integrations only when needed:
+Run `make paper` to regenerate the tables, figures and note. `make check`
+also checks the denominators, threshold boundaries and published summaries.
+Both start from the committed release. Neither requires photographs or API credentials.
 
-```bash
-pip install "streetaqi[maps]"
-pip install "streetaqi[llm]"
-```
+| Stage | Responsibility |
+|---|---|
+| [00 Prepare data](scripts/00_prepare_data.R) | Verify the original field log and hash each photograph. Run separately when rebuilding the release. |
+| [01 Summarize](scripts/01_summarize.R) | Summarize measurements by date and itinerary and count observations by concentration band. |
+| [02 Figures](scripts/02_figures.R) | Plot daily observations, distributions and paired readings. |
+| [03 Tables](scripts/03_tables.R) | Generate the table and manuscript values from the same summaries. |
 
-## Analyze the bundled example
+For a local interactive map, install `leaflet` and `htmlwidgets` and run
+`Rscript --vanilla scripts/map.R`. Open `figs/readings.html`. The map requests
+OpenStreetMap tiles when opened. All analyses run offline.
 
-```bash
-streetaqi sample-data --output delhi_readings.parquet
-streetaqi analyze --readings delhi_readings.parquet --output output/analysis
-```
+## Data and exclusions
 
-The analysis writes typed Parquet tables for the summary, breakpoint
-comparisons, category distribution, and per-stop statistics, plus PDF figures.
-When the `maps` extra is installed, it also writes an interactive HTML map.
+The unit is one submitted observation. Each `id` identifies a submission.
+Itinerary and day together identify a route on a field day. They can contain
+several stops. Use `captured_at` in Asia/Kolkata for the actual date.
+The app's day numbers follow the planned routes and can be out of date order.
 
-The same workflow is available from Python:
+| Location | Contents |
+|---|---|
+| `data/release/delhi_readings.parquet` | All 98 submissions, original readings, image references, SHA-256 hashes and eligibility flags. |
+| `data/derived/` | Rebuildable summaries. The itinerary table uses the first recorded coordinates in each group. |
+| `data/raw/` | Optional local field cache. The original photos and logs stay in the rider export. |
 
-```python
-from streetaqi.analyze import compute_summary_stats
-from streetaqi.data import load_bundled_readings
+The raw column named `co` records the monitor's CO₂ value. The monitor
+displays CO separately. The May 10 photo shows a laptop, so its row has
+`field_reading = FALSE`. The monitor in day 9 photo 021 displays 49 ppm.
+Keep its PM2.5 measurement. For CO₂, also require `co2_qc_pass`, the project's
+350 ppm minimum. Both flags preserve the original numeric values.
 
-readings = load_bundled_readings()
-summary = compute_summary_stats(readings)
-```
+The [concentration bands](R/analysis.R) retain the earlier project's
+[2024 U.S. EPA breakpoints](https://www.epa.gov/system/files/documents/2024-04/2024-pm-naaqs-fr-published.pdf#page=110).
+We truncate PM2.5 to one decimal before classification. The labels serve
+only to reproduce concentration counts for spot measurements.
 
-## Measurement semantics
+## Rebuild the release
 
-The package compares individual PM2.5 readings with the EPA's 2024 AQI
-concentration breakpoints. It labels the result as a *share of readings*, not an
-AQI or a regulatory exceedance: mobile instantaneous observations do not by
-themselves estimate the EPA's 24-hour or annual regulatory quantities.
+With the May 24 field export available, run
+`Rscript --vanilla scripts/00_prepare_data.R`. The script reads
+`exports/export-2026-05-24-174933/pollution_logs.csv` and its images under
+`../missing-women-rider-route-tool`. Set `MISSING_WOMEN_RIDER_ROUTE_TOOL` to
+use a different checkout. Missing photos or a changed field log stop the build.
+Soundscape reads the release directly and verifies its checksum.
 
-Raw CO2 values remain in the canonical data. A persisted quality-control flag
-marks values below 350 ppm, the lower end of the EPA sensor guide's typical
-outdoor range. CO2 summaries report their QC-passing denominator and exclude
-flagged values; PM2.5 summaries are unaffected.
-
-## Canonical readings
-
-The schema is defined once as `streetaqi.data.READINGS_SCHEMA`. It includes the
-reading ID, collection time, itinerary fields, PM2.5, CO2, the CO2 QC flag,
-coordinates, note, and image references. Loaders reject duplicate IDs, invalid
-coordinates, negative concentrations, schema drift, and inconsistent QC flags.
-
-```python
-from pathlib import Path
-
-from streetaqi.data import load_readings, write_readings
-
-readings = load_readings(Path("delhi_readings.parquet"))
-write_readings(readings, Path("validated_readings.parquet"))
-```
-
-## OCR sensor images
-
-Gemini is the default provider. Set `GEMINI_API_KEY` for Gemini or
-`ANTHROPIC_API_KEY` for Claude; both official SDKs read these environment
-variables.
-
-```bash
-streetaqi annotate \
-  --images "exports/images/pollution/**/*.jpg" \
-  --model gemini-3.5-flash \
-  --reference delhi_readings.parquet \
-  --output output/annotations
-```
-
-Use `--batch` for Gemini's asynchronous Batch API. Claude models use the
-Message Batches API automatically. OCR results and Claude batch mappings are
-stored as typed Parquet.
-
-## Quality-control viewer
-
-```bash
-streetaqi viewer \
-  --readings output/annotations/ocr_results_20260817T120000Z.parquet \
-  --image-root exports/images \
-  --output output/annotations/viewer.html
-```
-
-The explicit image root prevents an untrusted results file from embedding
-arbitrary local files. The browser's reviewed JSON download is an interchange
-boundary; analytical storage remains Parquet.
-
-## Development
-
-```bash
-uv sync --all-groups --all-extras
-make ci
-make docs
-```
+The [archived Python project](https://github.com/geosensing/streetaqi/tree/7f063a16d9d5ebf051d8f5b4061edf9b38b6e9da)
+contains the historical paid OCR clients, general import tools and review viewer.
+The original rider records supply this analysis.
 
 ## License
 

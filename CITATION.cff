@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
-title: "streetaqi"
+message: "If you use these data, please cite it as below."
+title: "Air readings on Delhi streets"
 authors:
   - family-names: "Sood"
     given-names: "Gaurav"

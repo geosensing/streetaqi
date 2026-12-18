@@ -1,0 +1,86 @@
+\documentclass[11pt]{article}
+
+\RequirePackage{fontspec}
+
+\usepackage{xcolor}
+
+\definecolor{fgcolor}{HTML}{333333}
+\color{fgcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,mathtools,amsthm}
+\usepackage{unicode-math}
+
+\setmainfont{texgyrepagella-regular.otf}[
+  BoldFont       = texgyrepagella-bold.otf,
+  ItalicFont     = texgyrepagella-italic.otf,
+  BoldItalicFont = texgyrepagella-bolditalic.otf,
+]
+\setsansfont{texgyreheros-regular.otf}[
+  BoldFont   = texgyreheros-bold.otf,
+  ItalicFont = texgyreheros-italic.otf,
+  Scale      = MatchLowercase,
+]
+\setmonofont{texgyrecursor-regular.otf}[
+  BoldFont = texgyrecursor-bold.otf,
+  Scale    = MatchLowercase,
+]
+\setmathfont{texgyrepagella-math.otf}
+\usepackage{booktabs}
+\usepackage{microtype}
+\setlength{\emergencystretch}{2em}
+\usepackage{enumitem}
+\usepackage[authoryear,round]{natbib} % for \citet / \citep
+\usepackage{graphicx}
+\usepackage{setspace,float,xurl}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\setstretch{1.12}
+\setcounter{secnumdepth}{0}
+\graphicspath{{../figs/}}
+\input{values.tex}
+\begin{document}
+\thispagestyle{empty}
+{\LARGE\bfseries Air readings on Delhi streets}\par
+\smallskip
+{\sffamily May 13--16, 2026 \quad / \quad \aqRoutes{} itineraries \quad / \quad \aqField{} field readings}
+\medskip
+
+\noindent Across \aqDays{} days of rider measurements, the median concentration of fine
+particles (PM$_{2.5}$) was \aqMedian{} $\mu$g/m$^3$. Half of the readings fell between
+\aqLower{} and \aqUpper{} $\mu$g/m$^3$. A few high values pulled the mean up to
+\aqMean{} $\mu$g/m$^3$. The two highest readings, \aqMax{} and \aqNextMax{}, are
+visible in the meter photographs. Dropping those two observations lowers the mean
+to \aqTrim{} $\mu$g/m$^3$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{daily.pdf}
+\caption{Each gray dot represents one meter reading. Blue diamonds mark daily medians.
+The two panels use different units. The carbon dioxide panel omits one reading
+that fell below the quality threshold.}
+\end{figure}
+
+\noindent The highest daily median for both measurements occurred on May 13.
+Routes varied across dates, so differences across days could reflect where
+the rider traveled. Giving each date equal weight yields a mean fine particle
+concentration of \aqBalanced{} $\mu$g/m$^3$.
+
+\begin{table}[H]
+\centering
+\caption{Readings by local date. Fine particles are measured in $\mu$g/m$^3$
+and carbon dioxide in parts per million.}
+\input{../tabs/daily.tex}
+\end{table}
+
+\noindent\textbf{Which observations count?} The field log has \aqSubmitted{} submissions.
+One photograph shows a laptop in place of a meter. We excluded that submission
+from both series. One other photograph shows a carbon dioxide reading of
+\aqFlag{} ppm, below the project's 350 ppm threshold. We retained its fine particle
+reading. The median of the \aqValid{} retained carbon dioxide readings was
+\aqGas{} ppm.
+
+\medskip
+\noindent\textbf{Scope.} These spot measurements describe conditions when and where
+the rider stopped. They cannot establish daily average exposure, an official air
+quality index, or the share of Delhi residents exposed to a given concentration.
+\end{document}
